@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DELE A2 — Examen Online Modelo 3</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #f0f2f5; color: #333; min-height: 100vh; }
+
+  #header {
+    background: linear-gradient(135deg, #1a5276 0%, #0e3460 100%);
+    color: white; padding: 14px 24px;
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+  }
+  #header h1 { font-size: 1.1rem; font-weight: 700; }
+  #header .subtitle { font-size: 0.78rem; opacity: 0.85; margin-top: 2px; }
+  #timer {
+    background: rgba(255,255,255,0.18); border-radius: 8px;
+    padding: 8px 18px; text-align: center; min-width: 90px;
+  }
+  #timer .time { font-size: 1.6rem; font-weight: 800; letter-spacing: 2px; }
+  #timer .tlabel { font-size: 0.68rem; opacity: 0.8; text-transform: uppercase; }
+  #timer.warn  { background: rgba(255,200,0,0.35); }
+  #timer.danger{ background: rgba(255,50,50,0.45); animation: pulse 1s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;}50%{opacity:.6;} }
+
+  #progress-bar { background:#e9ecef; height:5px; position:sticky; top:62px; z-index:99; }
+  #progress-fill { height:100%; background:#1a5276; transition:width .4s; width:0%; }
+
+  #nav-tabs {
+    display:flex; background:white;
+    border-bottom:2px solid #e9ecef;
+    position:sticky; top:67px; z-index:98;
+    box-shadow:0 2px 4px rgba(0,0,0,.06);
+  }
+  .nav-tab {
+    flex:1; padding:12px 6px; text-align:center;
+    font-size:.78rem; font-weight:600; color:#888;
+    cursor:pointer; border-bottom:3px solid transparent; transition:all .2s;
+  }
+  .nav-tab:hover  { color:#1a5276; background:#f0f4f8; }
+  .nav-tab.active { color:#1a5276; border-bottom-color:#1a5276; }
+  .nav-tab .tab-icon { font-size:1rem; display:block; margin-bottom:2px; }
+
+  .screen { display:none; }
+  .screen.active { display:block; }
+
+  /* WELCOME */
+  .welcome-card { background:white; border-radius:16px; box-shadow:0 4px 20px rgba(0,0,0,.1); overflow:hidden; }
+  .welcome-hero { background:linear-gradient(135deg,#1a5276,#0e3460); color:white; padding:40px 32px; text-align:center; }
+  .welcome-hero .logo { font-size:3rem; margin-bottom:12px; }
+  .welcome-hero h2  { font-size:1.8rem; font-weight:800; margin-bottom:6px; }
+  .welcome-hero p   { opacity:.88; font-size:.95rem; }
+  .welcome-body { padding:32px; }
+  .info-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:28px; }
+  .info-card { background:#eaf2f8; border:1px solid #aed6f1; border-radius:10px; padding:16px; text-align:center; }
+  .info-card .ic-icon  { font-size:1.6rem; margin-bottom:6px; }
+  .info-card .ic-val   { font-size:1.25rem; font-weight:800; color:#1a5276; }
+  .info-card .ic-label { font-size:.75rem; color:#777; margin-top:2px; }
+  .instruccion-box { background:#f8f9fa; border-left:4px solid #1a5276; border-radius:0 8px 8px 0; padding:14px 18px; margin-bottom:20px; font-size:.9rem; line-height:1.6; color:#555; }
+  .btn-start { width:100%; padding:16px; background:linear-gradient(135deg,#1a5276,#0e3460); color:white; border:none; border-radius:10px; font-size:1.1rem; font-weight:700; cursor:pointer; transition:transform .15s,box-shadow .15s; }
+  .btn-start:hover { transform:translateY(-2px); box-shadow:0 6px 20px rgba(26,82,118,.4); }
+
+  /* TASK */
+  #task-screen { max-width:780px; margin:0 auto; padding:20px 16px 60px; }
+  .task-header { background:white; border-radius:12px; padding:18px 22px; margin-bottom:18px; border-left:5px solid #1a5276; box-shadow:0 2px 8px rgba(0,0,0,.07); }
+  .task-header h2 { font-size:1.15rem; color:#1a5276; font-weight:800; margin-bottom:4px; }
+  .task-header .instruccion { font-size:.87rem; color:#666; line-height:1.5; font-style:italic; }
+
+  /* EMAIL */
+  .email-box { background:white; border-radius:12px; overflow:hidden; box-shadow:0 2px 10px rgba(0,0,0,.08); margin-bottom:20px; }
+  .email-header { background:#d6eaf8; padding:14px 18px; border-bottom:1px solid #aed6f1; }
+  .email-field { display:flex; gap:10px; margin-bottom:4px; font-size:.87rem; }
+  .email-field:last-child { margin-bottom:0; }
+  .email-field .ef-label { font-weight:700; color:#1a5276; min-width:58px; }
+  .email-field .ef-val   { color:#555; }
+  .email-body { padding:18px; font-size:.93rem; line-height:1.75; color:#444; }
+  .email-body p { margin-bottom:12px; }
+  .email-body p:last-child { margin-bottom:0; }
+
+  /* ADS */
+  .ads-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:20px; }
+  @media(max-width:560px){ .ads-grid{grid-template-columns:1fr;} }
+  .ad-card { background:white; border-radius:10px; overflow:hidden; box-shadow:0 2px 8px rgba(0,0,0,.07); border:1px solid #eee; }
+  .ad-card .ad-name { background:#d6eaf8; color:#1a5276; font-weight:700; font-size:.82rem; padding:8px 12px; border-bottom:1px solid #aed6f1; }
+  .ad-card .ad-text { padding:10px 12px; font-size:.82rem; color:#555; line-height:1.5; }
+
+  /* PERSONS */
+  .person-texts { display:flex; flex-direction:column; gap:12px; margin-bottom:20px; }
+  .person-card { background:white; border-radius:10px; overflow:hidden; box-shadow:0 2px 8px rgba(0,0,0,.07); }
+  .person-card .pc-name { background:#d6eaf8; color:#1a5276; font-weight:700; font-size:.85rem; padding:10px 16px; border-bottom:1px solid #aed6f1; }
+  .person-card .pc-text { padding:14px 16px; font-size:.9rem; color:#444; line-height:1.65; }
+
+  /* ARTICLE */
+  .article-box { background:white; border-radius:12px; overflow:hidden; box-shadow:0 2px 10px rgba(0,0,0,.08); margin-bottom:20px; }
+  .article-box .art-title { background:#d6eaf8; color:#1a5276; font-weight:700; font-size:.92rem; padding:12px 18px; border-bottom:1px solid #aed6f1; }
+  .article-box .art-body  { padding:16px 18px; font-size:.92rem; color:#444; line-height:1.8; }
+  .article-box .art-body p { margin-bottom:14px; }
+  .article-box .art-body p:last-child { margin-bottom:0; }
+
+  /* QUESTIONS */
+  .questions-section { background:white; border-radius:12px; padding:20px; box-shadow:0 2px 8px rgba(0,0,0,.07); }
+  .questions-section h3 { font-size:.82rem; color:#1a5276; font-weight:700; text-transform:uppercase; letter-spacing:1px; margin-bottom:16px; padding-bottom:8px; border-bottom:1px solid #f0f0f0; }
+  .question-block { margin-bottom:20px; padding-bottom:20px; border-bottom:1px solid #f5f5f5; }
+  .question-block:last-child { margin-bottom:0; padding-bottom:0; border-bottom:none; }
+  .question-text { font-weight:600; font-size:.92rem; color:#333; margin-bottom:10px; line-height:1.5; }
+  .question-num  { color:#1a5276; font-weight:800; }
+  .options { display:flex; flex-direction:column; gap:7px; }
+  .option {
+    display:flex; align-items:flex-start; gap:10px; padding:10px 14px;
+    border:2px solid #e9ecef; border-radius:8px; cursor:pointer;
+    transition:all .15s; font-size:.88rem; color:#444; line-height:1.4;
+  }
+  .option:hover          { border-color:#1a5276; background:#eaf2f8; }
+  .option.selected       { border-color:#1a5276; background:#eaf2f8; }
+  .option.correct        { border-color:#27ae60; background:#eafaf1; color:#1e8449; }
+  .option.wrong          { border-color:#e74c3c; background:#fdf2f2; color:#922b21; text-decoration:line-through; }
+  .option.reveal-correct { border-color:#27ae60; background:#eafaf1; color:#1e8449; }
+  .opt-letter { font-weight:800; color:#1a5276; min-width:22px; font-size:.9rem; padding-top:1px; }
+  .option.correct .opt-letter, .option.reveal-correct .opt-letter { color:#27ae60; }
+  .option.wrong   .opt-letter { color:#e74c3c; }
+
+  /* MATCHING */
+  .matching-question { margin-bottom:14px; }
+  .mq-text   { font-size:.9rem; color:#444; margin-bottom:8px; font-weight:500; line-height:1.4; }
+  .mq-num    { color:#1a5276; font-weight:800; }
+  .mq-select {
+    width:100%; padding:9px 12px; border:2px solid #e9ecef; border-radius:8px;
+    font-size:.88rem; color:#444; background:white; cursor:pointer; transition:border-color .15s;
+    appearance:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%231a5276' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+    background-repeat:no-repeat; background-position:right 12px center; padding-right:36px;
+  }
+  .mq-select:focus    { outline:none; border-color:#1a5276; }
+  .mq-select.selected { border-color:#1a5276; background-color:#eaf2f8; }
+  .mq-select.correct  { border-color:#27ae60; background-color:#eafaf1; color:#1e8449; }
+  .mq-select.wrong    { border-color:#e74c3c; background-color:#fdf2f2; color:#922b21; }
+
+  /* NAV */
+  .nav-buttons { display:flex; gap:12px; margin-top:24px; justify-content:space-between; }
+  .btn-nav   { padding:12px 28px; border-radius:9px; border:none; font-size:.9rem; font-weight:700; cursor:pointer; transition:all .15s; }
+  .btn-prev  { background:#e9ecef; color:#666; }
+  .btn-prev:hover { background:#dde1e7; }
+  .btn-next  { background:linear-gradient(135deg,#1a5276,#0e3460); color:white; }
+  .btn-next:hover { transform:translateY(-1px); box-shadow:0 4px 14px rgba(26,82,118,.35); }
+
+  /* RESULTS */
+  #results-screen { max-width:700px; margin:30px auto; padding:0 16px 60px; }
+  .results-card   { background:white; border-radius:16px; overflow:hidden; box-shadow:0 4px 20px rgba(0,0,0,.1); }
+  .results-hero   { background:linear-gradient(135deg,#1a5276,#0e3460); color:white; padding:36px; text-align:center; }
+  .score-circle {
+    width:110px; height:110px; border-radius:50%;
+    border:6px solid rgba(255,255,255,.5);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    margin:0 auto 16px; background:rgba(255,255,255,.1);
+  }
+  .score-circle .sc-num { font-size:2.2rem; font-weight:900; line-height:1; }
+  .score-circle .sc-tot { font-size:.85rem; opacity:.8; }
+  .results-hero h2 { font-size:1.4rem; margin-bottom:6px; }
+  .results-hero p  { opacity:.85; font-size:.9rem; }
+  .results-body { padding:28px; }
+  .task-breakdown { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:24px; }
+  .tb-card { background:#eaf2f8; border:1px solid #aed6f1; border-radius:10px; padding:16px; text-align:center; }
+  .tb-card .tb-title { font-size:.78rem; font-weight:700; color:#1a5276; text-transform:uppercase; letter-spacing:.5px; margin-bottom:8px; }
+  .tb-card .tb-score { font-size:1.5rem; font-weight:800; color:#333; }
+  .tb-card .tb-label { font-size:.75rem; color:#888; margin-top:2px; }
+  .results-message { background:#f8f9fa; border-radius:10px; padding:18px; margin-bottom:20px; font-size:.92rem; line-height:1.6; color:#555; text-align:center; }
+  .btn-review,.btn-restart { width:100%; padding:14px; border-radius:9px; border:none; font-size:1rem; font-weight:700; cursor:pointer; margin-bottom:10px; transition:all .15s; }
+  .btn-review  { background:#f8f9fa; color:#1a5276; border:2px solid #1a5276; }
+  .btn-review:hover  { background:#eaf2f8; }
+  .btn-restart { background:linear-gradient(135deg,#1a5276,#0e3460); color:white; }
+  .btn-restart:hover { transform:translateY(-1px); box-shadow:0 4px 14px rgba(26,82,118,.35); }
+
+  /* REVIEW */
+  #review-screen { max-width:780px; margin:0 auto; padding:20px 16px 60px; }
+  .review-header { background:white; border-radius:12px; padding:18px 22px; margin-bottom:18px; box-shadow:0 2px 8px rgba(0,0,0,.07); display:flex; align-items:center; justify-content:space-between; }
+  .review-header h2 { font-size:1.1rem; color:#1a5276; font-weight:800; }
+  .btn-back-results { padding:8px 16px; background:#f8f9fa; border:1px solid #ddd; border-radius:7px; font-size:.85rem; cursor:pointer; color:#555; font-weight:600; }
+  .review-section { background:white; border-radius:12px; padding:20px; margin-bottom:16px; box-shadow:0 2px 8px rgba(0,0,0,.07); }
+  .review-section h3 { color:#1a5276; font-size:.88rem; text-transform:uppercase; letter-spacing:1px; margin-bottom:14px; padding-bottom:8px; border-bottom:1px solid #f0f0f0; }
+  .review-item { margin-bottom:16px; padding-bottom:16px; border-bottom:1px solid #f5f5f5; }
+  .review-item:last-child { margin-bottom:0; padding-bottom:0; border-bottom:none; }
+  .ri-question { font-size:.9rem; font-weight:600; color:#333; margin-bottom:6px; }
+  .ri-answer   { font-size:.85rem; padding:6px 12px; border-radius:6px; display:inline-block; margin-bottom:4px; }
+  .ri-answer.ok { background:#eafaf1; color:#1e8449; border:1px solid #a9dfbf; }
+  .ri-answer.ko { background:#fdf2f2; color:#922b21; border:1px solid #f1948a; }
+  .ri-explanation { font-size:.82rem; color:#777; font-style:italic; line-height:1.5; margin-top:4px; }
+
+  @media(max-width:500px){
+    #header h1{font-size:.9rem;}
+    .info-grid{grid-template-columns:1fr;}
+    .task-breakdown{grid-template-columns:1fr;}
+    .nav-tab .tab-label{display:none;}
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div id="header" style="display:none;">
+  <div>
+    <div style="font-size:1.05rem;font-weight:700;">DELE A2 · Modelo 3</div>
+    <div class="subtitle" id="current-task-name">Tarea 1</div>
+  </div>
+  <div id="timer">
+    <div class="time" id="time-display">60:00</div>
+    <div class="tlabel">tiempo</div>
+  </div>
+</div>
+<div id="progress-bar" style="display:none;"><div id="progress-fill"></div></div>
+<div id="nav-tabs" style="display:none;">
+  <div class="nav-tab active" onclick="goToTask(0)" id="tab-0"><span class="tab-icon">✉️</span><span class="tab-label">Tarea 1</span></div>
+  <div class="nav-tab" onclick="goToTask(1)" id="tab-1"><span class="tab-icon">📋</span><span class="tab-label">Tarea 2</span></div>
+  <div class="nav-tab" onclick="goToTask(2)" id="tab-2"><span class="tab-icon">👤</span><span class="tab-label">Tarea 3</span></div>
+  <div class="nav-tab" onclick="goToTask(3)" id="tab-3"><span class="tab-icon">📰</span><span class="tab-label">Tarea 4</span></div>
+</div>
+
+<!-- ══════ WELCOME ══════ -->
+<div id="welcome-screen" class="screen active">
+  <div style="max-width:680px;margin:40px auto;padding:0 16px;">
+    <div class="welcome-card">
+      <div class="welcome-hero">
+        <div class="logo">🇪🇸</div>
+        <h2>DELE A2 · Modelo 3</h2>
+        <p>Comprensión de Lectura &nbsp;·&nbsp; Trabajo y Tiempo Libre</p>
+      </div>
+      <div class="welcome-body">
+        <div class="info-grid">
+          <div class="info-card"><div class="ic-icon">⏱️</div><div class="ic-val">60 min</div><div class="ic-label">Tiempo total</div></div>
+          <div class="info-card"><div class="ic-icon">❓</div><div class="ic-val">25</div><div class="ic-label">Preguntas</div></div>
+          <div class="info-card"><div class="ic-icon">📄</div><div class="ic-val">4</div><div class="ic-label">Tareas</div></div>
+          <div class="info-card"><div class="ic-icon">🎯</div><div class="ic-val">A2</div><div class="ic-label">Nivel MCER</div></div>
+        </div>
+        <div class="instruccion-box">
+          <strong>Instrucciones:</strong> Este examen tiene cuatro tareas. Lea cada texto con atención antes de responder.
+          En las Tareas 1, 3 y 4 seleccione la opción correcta (a, b o c).
+          En la Tarea 2 elija el anuncio (A–H) que corresponde a cada descripción.
+          Al terminar, pulse <em>Ver resultado</em> para revisar sus respuestas con explicaciones.
+        </div>
+        <button class="btn-start" onclick="startExam()">▶ &nbsp; Comenzar el examen</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ TASKS ══════ -->
+<div id="task-screen" class="screen">
+
+  <!-- ── TAREA 1 ── -->
+  <div id="task-0">
+    <div class="task-header">
+      <h2>TAREA 1 — Correo electrónico</h2>
+      <div class="instruccion">Va a leer un correo electrónico. A continuación responda a las preguntas (de la 1 a la 5). Seleccione la opción correcta (a, b o c).</div>
+    </div>
+
+    <div class="email-box">
+      <div class="email-header">
+        <div class="email-field"><span class="ef-label">De:</span><span class="ef-val">Diego Martínez &lt;diego.mtz@correo.es&gt;</span></div>
+        <div class="email-field"><span class="ef-label">Para:</span><span class="ef-val">Carmen Iglesias &lt;carmen.ig@correo.es&gt;</span></div>
+        <div class="email-field"><span class="ef-label">Asunto:</span><span class="ef-val">Mi nuevo trabajo</span></div>
+      </div>
+      <div class="email-body">
+        <p>Hola Carmen:</p>
+        <p>¿Cómo estás? Te escribo para contarte que la semana pasada empecé mi nuevo trabajo en una agencia de marketing digital. Estoy muy contento, aunque también un poco nervioso todavía.</p>
+        <p>La agencia se llama MediaPro y tiene oficinas en Barcelona, pero yo trabajo desde casa la mayor parte del tiempo: tres días a la semana en casa y dos días en la oficina. Esto es genial porque me ahorro mucho tiempo en transporte.</p>
+        <p>Mi jefa se llama Ana y es muy exigente pero también muy justa. Nos explica todo con paciencia y siempre está disponible si tenemos alguna duda. El equipo es pequeño, solo somos ocho personas, pero nos llevamos muy bien.</p>
+        <p>El trabajo es más interesante que mi trabajo anterior en una tienda. Ahora gestiono las redes sociales de tres clientes diferentes y también escribo contenido para sus páginas web. Es creativo y nunca es aburrido.</p>
+        <p>El sueldo también es mejor: gano un veinte por ciento más que antes. El único problema es que una vez al mes tengo que viajar a Madrid para una reunión presencial, y el viaje me cansa mucho.</p>
+        <p>¡Escríbeme pronto y cuéntame cómo van las cosas por tu lado!</p>
+        <p>Un abrazo,<br>Diego</p>
+      </div>
+    </div>
+
+    <div class="questions-section">
+      <h3>Preguntas 1–5</h3>
+
+      <div class="question-block">
+        <div class="question-text"><span class="question-num">1.</span> ¿Cuántos días a la semana trabaja Diego desde casa?</div>
+        <div class="options" id="q1">
+          <div class="option" onclick="selectOption('q1','a')"><span class="opt-letter">a)</span> Dos días.</div>
+          <div class="option" onclick="selectOption('q1','b')"><span class="opt-letter">b)</span> Tres días.</div>
+          <div class="option" onclick="selectOption('q1','c')"><span class="opt-letter">c)</span> Cinco días.</div>
+        </div>
+      </div>
+
+      <div class="question-block">
+        <div class="question-text"><span class="question-num">2.</span> ¿Cómo describe Diego a su jefa Ana?</div>
+        <div class="options" id="q2">
+          <div class="option" onclick="selectOption('q2','a')"><span class="opt-letter">a)</span> Exigente pero justa.</div>
+          <div class="option" onclick="selectOption('q2','b')"><span class="opt-letter">b)</span> Simpática pero poco profesional.</div>
+          <div class="option" onclick="selectOption('q2','c')"><span class="opt-letter">c)</span> Muy estricta y difícil.</div>
+        </div>
+      </div>
+
+      <div class="question-block">
+        <div class="question-text"><span class="question-num">3.</span> ¿Cuántas personas hay en el equipo de Diego?</div>
+        <div class="options" id="q3">
+          <div class="option" onclick="selectOption('q3','a')"><span class="opt-letter">a)</span> Tres.</div>
+          <div class="option" onclick="selectOption('q3','b')"><span class="opt-letter">b)</span> Diez.</div>
+          <div class="option" onclick="selectOption('q3','c')"><span class="opt-letter">c)</span> Ocho.</div>
+        </div>
+      </div>
+
+      <div class="question-block">
+        <div class="question-text"><span class="question-num">4.</span> ¿En qué consiste el trabajo de Diego?</div>
+        <div class="options" id="q4">
+          <div class="option" onclick="selectOption('q4','a')"><span class="opt-letter">a)</span> Vender productos en una tienda.</div>
+          <div class="option" onclick="selectOption('q4','b')"><span class="opt-letter">b)</span> Gestionar redes sociales y escribir contenido.</div>
+          <div class="option" onclick="selectOption('q4','c')"><span class="opt-letter">c)</span> Diseñar páginas web para clientes.</div>
+        </div>
+      </div>
+
+      <div class="question-block">
+        <div class="question-text"><span class="question-num">5.</span> ¿Cuál es el único problema que menciona Diego?</div>
+        <div class="options" id="q5">
+          <div class="option" onclick="selectOption('q5','a')"><span class="opt-letter">a)</span> Que el sueldo es bajo.</div>
+          <div class="option" onclick="selectOption('q5','b')"><span class="opt-letter">b)</span> Que no le gusta su jefa.</div>
+          <div class="option" onclick="selectOption('q5','c')"><span class="opt-letter">c)</span> Que tiene que viajar una vez al mes.</div>
+        </div>
+      </div>
+    </div>
+    <div class="nav-buttons"><div></div><button class="btn-nav btn-next" onclick="goToTask(1)">Tarea 2 →</button></div>
+  </div>
+
+  <!-- ── TAREA 2 ── -->
+  <div id="task-1" style="display:none;">
+    <div class="task-header">
+      <h2>TAREA 2 — Anuncios de empleo</h2>
+      <div class="instruccion">Va a leer ocho anuncios de empleo. A continuación responda a las preguntas (de la 6 a la 13). Seleccione el anuncio (A–H) que corresponde a cada descripción. Los anuncios pueden seleccionarse más de una vez.</div>
+    </div>
+
+    <div class="ads-grid">
+      <div class="ad-card">
+        <div class="ad-name">A. Empresa de Traducción LinguaPlus</div>
+        <div class="ad-text">Buscamos traductores para inglés, francés y alemán. Trabajo 100% desde casa. Experiencia mínima de 2 años en traducción. Colaboración por proyectos. Envía tu CV a: trabajos@linguaplus.es</div>
+      </div>
+      <div class="ad-card">
+        <div class="ad-name">B. Academia de Inglés Oxford</div>
+        <div class="ad-text">Necesitamos profesores de inglés nativo o con nivel C2. Clases presenciales y online. Horario flexible según disponibilidad. Se ofrece formación inicial y materiales didácticos. C/ Gran Vía, 55.</div>
+      </div>
+      <div class="ad-card">
+        <div class="ad-name">C. Restaurante El Olivo</div>
+        <div class="ad-text">Se necesita camarero/a con experiencia. Turno de mediodía (12:00–16:00). Incorporación inmediata. Contrato inicial de 6 meses con posibilidad de renovación. Tel. 93 123 45 67.</div>
+      </div>
+      <div class="ad-card">
+        <div class="ad-name">D. Mango — Tienda de Moda</div>
+        <div class="ad-text">Buscamos dependiente/a para nuestra tienda del centro comercial. Jornada completa o parcial según preferencia. Se valora experiencia en ventas y conocimiento de idiomas. Envía tu candidatura en nuestra web.</div>
+      </div>
+      <div class="ad-card">
+        <div class="ad-name">E. Clínica Veterinaria Patitas</div>
+        <div class="ad-text">Necesitamos auxiliar veterinario/a. Requisito imprescindible: amor por los animales. Horario: lunes a viernes de 9:00 a 14:00 h. Formación a cargo de la empresa. No se requiere experiencia previa.</div>
+      </div>
+      <div class="ad-card">
+        <div class="ad-name">F. Hotel Sol y Mar</div>
+        <div class="ad-text">Ofrecemos empleo de temporada (junio–septiembre) como recepcionista. Se requiere inglés nivel B2. Alojamiento incluido para los trabajadores. Ubicación: zona de costa. Candidaturas antes del 30 de abril.</div>
+      </div>
+      <div class="ad-card">
+        <div class="ad-name">G. Empresa Informática TechSol</div>
+        <div class="ad-text">Buscamos técnico/a de soporte informático. Conocimientos en sistemas Windows, Linux y redes. Horario de lunes a viernes, de 9:00 a 18:00 h. Buen ambiente de trabajo. Salario según convenio.</div>
+      </div>
+      <div class="ad-card">
+        <div class="ad-name">H. Guardería Pequeños Genios</div>
+        <div class="ad-text">Se necesita educador/a infantil con titulación oficial en educación. Horario de mañana (8:00–14:00). Plaza disponible para el próximo curso escolar. Niños de 0 a 3 años. Buen ambiente de trabajo.</div>
+      </div>
+    </div>
+
+    <div class="questions-section">
+      <h3>Preguntas 6–13 — Seleccione el anuncio correcto (A–H)</h3>
+
+      <div class="matching-question">
+        <div class="mq-text"><span class="mq-num">6.</span> En este trabajo puedes hacer tus tareas sin salir de casa.</div>
+        <select class="mq-select" id="mq6" onchange="selectMatching('mq6')">
+          <option value="">— Selecciona un anuncio —</option>
+          <option value="A">A. Empresa de Traducción LinguaPlus</option>
+          <option value="B">B. Academia de Inglés Oxford</option>
+          <option value="C">C. Restaurante El Olivo</option>
+          <option value="D">D. Mango — Tienda de Moda</option>
+          <option value="E">E. Clínica Veterinaria Patitas</option>
+          <option value="F">F. Hotel Sol y Mar</option>
+          <option value="G">G. Empresa Informática TechSol</option>
+          <option value="H">H. Guardería Pequeños Genios</option>
+        </select>
+      </div>
+
+      <div class="matching-question">
+        <div class="mq-text"><span class="mq-num">7.</span> Este trabajo solo existe durante unos pocos meses al año.</div>
+        <select class="mq-select" id="mq7" onchange="selectMatching('mq7')">
+          <option value="">— Selecciona un anuncio —</option>
+          <option value="A">A. Empresa de Traducción LinguaPlus</option>
+          <option value="B">B. Academia de Inglés Oxford</option>
+          <option value="C">C. Restaurante El Olivo</option>
+          <option value="D">D. Mango — Tienda de Moda</option>
+          <option value="E">E. Clínica Veterinaria Patitas</option>
+          <option value="F">F. Hotel Sol y Mar</option>
+          <option value="G">G. Empresa Informática TechSol</option>
+          <option value="H">H. Guardería Pequeños Genios</option>
+        </select>
+      </div>
+
+      <div class="matching-question">
+        <div class="mq-text"><span class="mq-num">8.</span> En este trabajo la empresa te da formación y no necesitas experiencia.</div>
+        <select class="mq-select" id="mq8" onchange="selectMatching('mq8')">
+          <option value="">— Selecciona un anuncio —</option>
+          <option value="A">A. Empresa de Traducción LinguaPlus</option>
+          <option value="B">B. Academia de Inglés Oxford</option>
+          <option value="C">C. Restaurante El Olivo</option>
+          <option value="D">D. Mango — Tienda de Moda</option>
+          <option value="E">E. Clínica Veterinaria Patitas</option>
+          <option value="F">F. Hotel Sol y Mar</option>
+          <option value="G">G. Empresa Informática TechSol</option>
+          <option value="H">H. Guardería Pequeños Genios</option>
+        </select>
+      </div>
+
+      <div class="matching-question">
+        <div class="mq-text"><span class="mq-num">9.</span> En este trabajo puedes elegir entre trabajar más horas o menos horas.</div>
+        <select class="mq-select" id="mq9" onchange="selectMatching('mq9')">
+          <option value="">— Selecciona un anuncio —</option>
+          <option value="A">A. Empresa de Traducción LinguaPlus</option>
+          <option value="B">B. Academia de Inglés Oxford</option>
+          <option value="C">C. Restaurante El Olivo</option>
+          <option value="D">D. Mango — Tienda de Moda</option>
+          <option value="E">E. Clínica Veterinaria Patitas</option>
+          <option value="F">F. Hotel Sol y Mar</option>
+          <option value="G">G. Empresa Informática TechSol</option>
+          <option value="H">H. Guardería Pequeños Genios</option>
+        </select>
+      </div>
+
+      <div class="matching-question">
+        <div class="mq-text"><span class="mq-num">10.</span> En este trabajo cuidarás a niños muy pequeños.</div>
+        <select class="mq-select" id="mq10" onchange="selectMatching('mq10')">
+          <option value="">— Selecciona un anuncio —</option>
+          <option value="A">A. Empresa de Traducción LinguaPlus</option>
+          <option value="B">B. Academia de Inglés Oxford</option>
+          <option value="C">C. Restaurante El Olivo</option>
+          <option value="D">D. Mango — Tienda de Moda</option>
+          <option value="E">E. Clínica Veterinaria Patitas</option>
+          <option value="F">F. Hotel Sol y Mar</option>
+          <option value="G">G. Empresa Informática TechSol</option>
+          <option value="H">H. Guardería Pequeños Genios</option>
+        </select>
+      </div>
+
+      <div class="matching-question">
+        <div class="mq-text"><span class="mq-num">11.</span> Este trabajo tiene un contrato temporal con posibilidad de continuar.</div>
+        <select class="mq-select" id="mq11" onchange="selectMatching('mq11')">
+          <option value="">— Selecciona un anuncio —</option>
+          <option value="A">A. Empresa de Traducción LinguaPlus</option>
+          <option value="B">B. Academia de Inglés Oxford</option>
+          <option value="C">C. Restaurante El Olivo</option>
+          <option value="D">D. Mango — Tienda de Moda</option>
+          <option value="E">E. Clínica Veterinaria Patitas</option>
+          <option value="F">F. Hotel Sol y Mar</option>
+          <option value="G">G. Empresa Informática TechSol</option>
+          <option value="H">H. Guardería Pequeños Genios</option>
+        </select>
+      </div>
+
+      <div class="matching-question">
+        <div class="mq-text"><span class="mq-num">12.</span> En este trabajo necesitas conocimientos de tecnología e informática.</div>
+        <select class="mq-select" id="mq12" onchange="selectMatching('mq12')">
+          <option value="">— Selecciona un anuncio —</option>
+          <option value="A">A. Empresa de Traducción LinguaPlus</option>
+          <option value="B">B. Academia de Inglés Oxford</option>
+          <option value="C">C. Restaurante El Olivo</option>
+          <option value="D">D. Mango — Tienda de Moda</option>
+          <option value="E">E. Clínica Veterinaria Patitas</option>
+          <option value="F">F. Hotel Sol y Mar</option>
+          <option value="G">G. Empresa Informática TechSol</option>
+          <option value="H">H. Guardería Pequeños Genios</option>
+        </select>
+      </div>
+
+      <div class="matching-question">
+        <div class="mq-text"><span class="mq-num">13.</span> En este trabajo te dan un lugar para vivir mientras trabajas.</div>
+        <select class="mq-select" id="mq13" onchange="selectMatching('mq13')">
+          <option value="">— Selecciona un anuncio —</option>
+          <option value="A">A. Empresa de Traducción LinguaPlus</option>
+          <option value="B">B. Academia de Inglés Oxford</option>
+          <option value="C">C. Restaurante El Olivo</option>
+          <option value="D">D. Mango — Tienda de Moda</option>
+          <option value="E">E. Clínica Veterinaria Patitas</option>
+          <option value="F">F. Hotel Sol y Mar</option>
+          <option value="G">G. Empresa Informática TechSol</option>
+          <option value="H">H. Guardería Pequeños Genios</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="nav-buttons">
+      <button class="btn-nav btn-prev" onclick="goToTask(0)">← Tarea 1</button>
+      <button class="btn-nav btn-next" onclick="goToTask(2)">Tarea 3 →</button>
+    </div>
+  </div>
+
+  <!-- ── TAREA 3 ── -->
+  <div id="task-2" style="display:none;">
+    <div class="task-header">
+      <h2>TAREA 3 — ¿A quién corresponde?</h2>
+      <div class="instruccion">Va a leer tres textos sobre el trabajo de tres personas. A continuación responda a las preguntas (de la 14 a la 19). Seleccione la opción correcta (a, b o c).</div>
+    </div>
+
+    <div class="person-texts">
+      <div class="person-card">
+        <div class="pc-name">A. Sofía (31 años)</div>
+        <div class="pc-text">Soy profesora de primaria en un colegio público. Me encanta mi trabajo porque los niños me dan mucha energía. Eso sí, a veces llego a casa muy cansada. El horario es muy bueno: entro a las nueve y salgo a las dos, así que tengo todas las tardes libres para hacer lo que quiero. En verano tengo dos meses de vacaciones, que aprovecho para viajar con mis amigas. El sueldo no es muy alto, pero la satisfacción personal es enorme.</div>
+      </div>
+      <div class="person-card">
+        <div class="pc-name">B. Marcos (27 años)</div>
+        <div class="pc-text">Soy diseñador gráfico independiente. Trabajo desde casa y puedo elegir mis propios horarios, lo cual es fantástico. Sin embargo, hay meses en que tengo mucho trabajo y meses en que casi no tengo nada. La parte más difícil es que no tengo un sueldo fijo: cobro por proyecto. A veces tengo que trabajar los fines de semana para cumplir los plazos de entrega. Pero en general, me gusta mucho la libertad que me da este tipo de trabajo.</div>
+      </div>
+      <div class="person-card">
+        <div class="pc-name">C. Laura (38 años)</div>
+        <div class="pc-text">Trabajo como enfermera en un hospital. Mi horario es por turnos: a veces trabajo de día y otras veces de noche. Los fines de semana también trabajamos. Es un trabajo muy importante y responsable. Lo más difícil es ver a pacientes en situaciones muy graves. Pero también hay momentos muy bonitos, como cuando un paciente mejora y puede volver a casa con su familia. El sueldo es mejor que el de muchos trabajos, aunque el trabajo es muy duro.</div>
+      </div>
+    </div>
+
+    <div class="questions-section">
+      <h3>Preguntas 14–19</h3>
+
+      <div class="question-block">
+        <div class="question-text"><span class="question-num">14.</span> Esta persona tiene las tardes libres.</div>
+        <div class="options" id="q14">
+          <div class="option" onclick="selectOption('q14','a')"><span class="opt-letter">a)</span> Sofía.</div>
+          <div class="option" onclick="selectOption('q14','b')"><span class="opt-letter">b)</span> Marcos.</div>
+          <div class="option" onclick="selectOption('q14','c')"><span class="opt-letter">c)</span> Laura.</div>
+        </div>
+      </div>
+
+      <div class="question-block">
+        <div class="question-text"><span class="question-num">15.</span> Esta persona no recibe la misma cantidad de dinero cada mes.</div>
+        <div class="options" id="q15">
+          <div class="option" onclick="selectOption('q15','a')"><span class="opt-letter">a)</span> Sofía.</div>
+          <div class="option" onclick="selectOption('q15','b')"><span class="opt-letter">b)</span> Marcos.</div>
+          <div class="option" onclick="selectOption('q15','c')"><span class="opt-letter">c)</span> Laura.</div>
+        </div>
+      </div>
+
+      <div class="question-block">
+        <div class="question-text"><span class="question-num">16.</span> Esta persona trabaja algunas noches.</div>
+        <div class="options" id="q16">
+          <div class="option" onclick="selectOption('q16','a')"><span class="opt-letter">a)</span> Sofía.</div>
+          <div class="option" onclick="selectOption('q16','b')"><span class="opt-letter">b)</span> Marcos.</div>
+          <div class="option" onclick="selectOption('q16','c')"><span class="opt-letter">c)</span> Laura.</div>
+        </div>
+      </div>
+
+      <div class="question-block">
+        <div class="question-text"><span class="question-num">17.</span> Esta persona tiene dos meses de vacaciones en verano.</div>
+        <div class="options" id="q17">
+          <div class="option" onclick="selectOption('q17','a')"><span class="opt-letter">a)</span> Sofía.</div>
+          <div class="option" onclick="selectOption('q17','b')"><span class="opt-letter">b)</span> Marcos.</div>
+          <div class="option" onclick="selectOption('q17','c')"><span class="opt-letter">c)</span> Laura.</div>
+        </div>
+      </div>
+
+      <div class="question-block">
+        <div class="question-text"><span class="question-num">18.</span> Esta persona decide ella misma cuándo trabaja.</div>
+        <div class="options" id="q18">
+          <div class="option" onclick="selectOption('q18','a')"><span class="opt-letter">a)</span> Sofía.</div>
+          <div class="option" onclick="selectOption('q18','b')"><span class="opt-letter">b)</span> Marcos.</div>
+          <div class="option" onclick="selectOption('q18','c')"><span class="opt-letter">c)</span> Laura.</div>
+        </div>
+      </div>
+
+      <div class="question-block">
+        <div class="question-text"><span class="question-num">19.</span> Esta persona trabaja en contacto con enfermos.</div>
+        <div class="options" id="q19">
+          <div class="option" onclick="selectOption('q19','a')"><span class="opt-letter">a)</span> Sofía.</div>
+          <div class="option" onclick="selectOption('q19','b')"><span class="opt-letter">b)</span> Marcos.</div>
+          <div class="option" onclick="selectOption('q19','c')"><span class="opt-letter">c)</span> Laura.</div>
+        </div>
+      </div>
+    </div>
+    <div class="nav-buttons">
+      <button class="btn-nav btn-prev" onclick="goToTask(1)">← Tarea 2</button>
+      <button class="btn-nav btn-next" onclick="goToTask(3)">Tarea 4 →</button>
+    </div>
+  </div>
+
+  <!-- ── TAREA 4 ── -->
+  <div id="task-3" style="display:none;">
+    <div class="task-header">
+      <h2>TAREA 4 — Comprensión lectora</h2>
+      <div class="instruccion">Va a leer un artículo sobre los mercados de segunda mano. A continuación responda a las preguntas (de la 20 a la 25). Seleccione la opción correcta (a, b o c) según la información del texto.</div>
+    </div>
+
+    <div class="article-box">
+      <div class="art-title">Los mercados de segunda mano: una nueva moda</div>
+      <div class="art-body">
+        <p>Cada vez más personas en España compran y venden objetos de segunda mano. Los mercados de segunda mano, también llamados mercadillos o mercados de pulgas, existen desde hace muchos años, pero en los últimos tiempos se han hecho mucho más populares gracias a internet y a las aplicaciones para el móvil.</p>
+        <p>Antes, para vender una ropa que ya no usabas o unos libros viejos, tenías que ir físicamente a un mercadillo. Ahora, con aplicaciones como Wallapop o Vinted, puedes hacerlo desde el sofá de tu casa en pocos minutos, sin horarios y sin límites geográficos.</p>
+        <p>¿Por qué son tan populares? Hay varias razones. En primer lugar, son una buena forma de ahorrar dinero: puedes comprar ropa, muebles o electrodomésticos en buen estado por mucho menos dinero que en una tienda nueva. En segundo lugar, son buenos para el medioambiente, porque dar una segunda vida a los objetos reduce la cantidad de basura y disminuye la necesidad de fabricar productos nuevos. Por último, para muchas personas es también una actividad divertida y social.</p>
+        <p>Sin embargo, hay que tener precaución. Antes de comprar algo, es importante comprobar el estado del producto y preguntar al vendedor si tiene algún defecto. Además, en las ventas online, hay que asegurarse de que la otra persona sea seria y fiable para evitar estafas.</p>
+        <p>En ciudades como Madrid o Barcelona se organizan mercados de segunda mano al aire libre casi todos los fines de semana. El más famoso de España es el Rastro de Madrid, que lleva funcionando desde el siglo XIX y atrae a miles de personas cada domingo por la mañana.</p>
+      </div>
+    </div>
+
+    <div class="questions-section">
+      <h3>Preguntas 20–25</h3>
+
+      <div class="question-block">
+        <div class="question-text"><span class="question-num">20.</span> Según el texto, ¿cuándo se hicieron más populares los mercados de segunda mano?</div>
+        <div class="options" id="q20">
+          <div class="option" onclick="selectOption('q20','a')"><span class="opt-letter">a)</span> Cuando aparecieron internet y las aplicaciones móviles.</div>
+          <div class="option" onclick="selectOption('q20','b')"><span class="opt-letter">b)</span> Hace muchos siglos, con el Rastro de Madrid.</div>
+          <div class="option" onclick="selectOption('q20','c')"><span class="opt-letter">c)</span> Cuando bajaron los precios en las tiendas.</div>
+        </div>
+      </div>
+
+      <div class="question-block">
+        <div class="question-text"><span class="question-num">21.</span> ¿Qué ventaja tienen las aplicaciones como Wallapop o Vinted?</div>
+        <div class="options" id="q21">
+          <div class="option" onclick="selectOption('q21','a')"><span class="opt-letter">a)</span> Permiten ir más rápido a los mercadillos físicos.</div>
+          <div class="option" onclick="selectOption('q21','b')"><span class="opt-letter">b)</span> Permiten comprar y vender sin salir de casa y sin horarios.</div>
+          <div class="option" onclick="selectOption('q21','c')"><span class="opt-letter">c)</span> Permiten obtener objetos de forma gratuita.</div>
+        </div>
+      </div>
+
+      <div class="question-block">
+        <div class="question-text"><span class="question-num">22.</span> ¿Cuál de estas razones menciona el texto para explicar la popularidad de los mercados de segunda mano?</div>
+        <div class="options" id="q22">
+          <div class="option" onclick="selectOption('q22','a')"><span class="opt-letter">a)</span> Los productos son siempre de mejor calidad que en las tiendas.</div>
+          <div class="option" onclick="selectOption('q22','b')"><span class="opt-letter">b)</span> Permiten ahorrar dinero comprando cosas en buen estado.</div>
+          <div class="option" onclick="selectOption('q22','c')"><span class="opt-letter">c)</span> Los vendedores son siempre personas de confianza.</div>
+        </div>
+      </div>
+
+      <div class="question-block">
+        <div class="question-text"><span class="question-num">23.</span> Según el texto, comprar de segunda mano es bueno para el medioambiente porque…</div>
+        <div class="options" id="q23">
+          <div class="option" onclick="selectOption('q23','a')"><span class="opt-letter">a)</span> …los productos son más baratos y se venden más rápido.</div>
+          <div class="option" onclick="selectOption('q23','b')"><span class="opt-letter">b)</span> …reduce la basura y la necesidad de fabricar cosas nuevas.</div>
+          <div class="option" onclick="selectOption('q23','c')"><span class="opt-letter">c)</span> …los mercadillos están al aire libre y no contaminan.</div>
+        </div>
+      </div>
+
+      <div class="question-block">
+        <div class="question-text"><span class="question-num">24.</span> ¿Qué precaución recomienda el texto al comprar online?</div>
+        <div class="options" id="q24">
+          <div class="option" onclick="selectOption('q24','a')"><span class="opt-letter">a)</span> Pagar siempre con tarjeta de crédito.</div>
+          <div class="option" onclick="selectOption('q24','b')"><span class="opt-letter">b)</span> Ir en persona al mercadillo para evitar problemas.</div>
+          <div class="option" onclick="selectOption('q24','c')"><span class="opt-letter">c)</span> Asegurarse de que el vendedor sea una persona seria y fiable.</div>
+        </div>
+      </div>
+
+      <div class="question-block">
+        <div class="question-text"><span class="question-num">25.</span> ¿Cuándo se puede visitar el Rastro de Madrid?</div>
+        <div class="options" id="q25">
+          <div class="option" onclick="selectOption('q25','a')"><span class="opt-letter">a)</span> Todos los días de la semana por la mañana.</div>
+          <div class="option" onclick="selectOption('q25','b')"><span class="opt-letter">b)</span> Los sábados y domingos por la tarde.</div>
+          <div class="option" onclick="selectOption('q25','c')"><span class="opt-letter">c)</span> Los domingos por la mañana.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-buttons">
+      <button class="btn-nav btn-prev" onclick="goToTask(2)">← Tarea 3</button>
+      <button class="btn-nav btn-next" style="background:linear-gradient(135deg,#27ae60,#1e8449);" onclick="finishExam()">✓ Ver resultado</button>
+    </div>
+  </div>
+
+</div><!-- /task-screen -->
+
+<!-- ══════ RESULTS ══════ -->
+<div id="results-screen" class="screen">
+  <div style="max-width:700px;margin:30px auto;padding:0 16px 60px;">
+    <div class="results-card">
+      <div class="results-hero">
+        <div class="score-circle">
+          <div class="sc-num" id="res-score">—</div>
+          <div class="sc-tot">/ 25</div>
+        </div>
+        <h2 id="res-title">Resultado</h2>
+        <p id="res-subtitle"></p>
+      </div>
+      <div class="results-body">
+        <div class="task-breakdown">
+          <div class="tb-card"><div class="tb-title">Tarea 1</div><div class="tb-score" id="res-t1">—/5</div><div class="tb-label">Correo electrónico</div></div>
+          <div class="tb-card"><div class="tb-title">Tarea 2</div><div class="tb-score" id="res-t2">—/8</div><div class="tb-label">Anuncios de empleo</div></div>
+          <div class="tb-card"><div class="tb-title">Tarea 3</div><div class="tb-score" id="res-t3">—/6</div><div class="tb-label">Personas y trabajo</div></div>
+          <div class="tb-card"><div class="tb-title">Tarea 4</div><div class="tb-score" id="res-t4">—/6</div><div class="tb-label">Comprensión lectora</div></div>
+        </div>
+        <div class="results-message" id="res-message"></div>
+        <button class="btn-review" onclick="showReview()">🔍 Revisar respuestas y explicaciones</button>
+        <button class="btn-restart" onclick="restartExam()">↺ Volver a intentarlo</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ REVIEW ══════ -->
+<div id="review-screen" class="screen">
+  <div style="max-width:780px;margin:0 auto;padding:20px 16px 60px;">
+    <div class="review-header">
+      <h2>🔍 Revisión de respuestas</h2>
+      <button class="btn-back-results" onclick="showResults()">← Volver al resultado</button>
+    </div>
+
+    <div class="review-section">
+      <h3>Tarea 1 — Correo electrónico</h3>
+      <div class="review-item">
+        <div class="ri-question">1. ¿Cuántos días a la semana trabaja Diego desde casa?</div>
+        <div class="ri-answer" id="rev-q1"></div>
+        <div class="ri-explanation">El texto dice: <em>"tres días a la semana en casa y dos días en la oficina"</em>. → Correcta: b) Tres días.</div>
+      </div>
+      <div class="review-item">
+        <div class="ri-question">2. ¿Cómo describe Diego a su jefa Ana?</div>
+        <div class="ri-answer" id="rev-q2"></div>
+        <div class="ri-explanation">El texto dice: <em>"muy exigente pero también muy justa"</em>. → Correcta: a) Exigente pero justa.</div>
+      </div>
+      <div class="review-item">
+        <div class="ri-question">3. ¿Cuántas personas hay en el equipo de Diego?</div>
+        <div class="ri-answer" id="rev-q3"></div>
+        <div class="ri-explanation">El texto dice: <em>"solo somos ocho personas"</em>. → Correcta: c) Ocho.</div>
+      </div>
+      <div class="review-item">
+        <div class="ri-question">4. ¿En qué consiste el trabajo de Diego?</div>
+        <div class="ri-answer" id="rev-q4"></div>
+        <div class="ri-explanation">El texto dice: <em>"gestiono las redes sociales de tres clientes y también escribo contenido para sus páginas web"</em>. → Correcta: b) Gestionar redes sociales y escribir contenido.</div>
+      </div>
+      <div class="review-item">
+        <div class="ri-question">5. ¿Cuál es el único problema que menciona Diego?</div>
+        <div class="ri-answer" id="rev-q5"></div>
+        <div class="ri-explanation">El texto dice: <em>"El único problema es que una vez al mes tengo que viajar a Madrid"</em>. → Correcta: c) Que tiene que viajar una vez al mes.</div>
+      </div>
+    </div>
+
+    <div class="review-section">
+      <h3>Tarea 2 — Anuncios de empleo</h3>
+      <div class="review-item">
+        <div class="ri-question">6. En este trabajo puedes hacer tus tareas sin salir de casa.</div>
+        <div class="ri-answer" id="rev-q6"></div>
+        <div class="ri-explanation">El anuncio A (LinguaPlus) dice: <em>"Trabajo 100% desde casa"</em>. → Correcta: A.</div>
+      </div>
+      <div class="review-item">
+        <div class="ri-question">7. Este trabajo solo existe durante unos pocos meses al año.</div>
+        <div class="ri-answer" id="rev-q7"></div>
+        <div class="ri-explanation">El anuncio F (Hotel Sol y Mar) dice: <em>"empleo de temporada (junio–septiembre)"</em>. → Correcta: F.</div>
+      </div>
+      <div class="review-item">
+        <div class="ri-question">8. En este trabajo la empresa te da formación y no necesitas experiencia.</div>
+        <div class="ri-answer" id="rev-q8"></div>
+        <div class="ri-explanation">El anuncio E (Clínica Veterinaria) dice: <em>"Formación a cargo de la empresa. No se requiere experiencia previa."</em> → Correcta: E.</div>
+      </div>
+      <div class="review-item">
+        <div class="ri-question">9. En este trabajo puedes elegir entre trabajar más horas o menos horas.</div>
+        <div class="ri-answer" id="rev-q9"></div>
+        <div class="ri-explanation">El anuncio D (Mango) dice: <em>"Jornada completa o parcial según preferencia"</em>. → Correcta: D.</div>
+      </div>
+      <div class="review-item">
+        <div class="ri-question">10. En este trabajo cuidarás a niños muy pequeños.</div>
+        <div class="ri-answer" id="rev-q10"></div>
+        <div class="ri-explanation">El anuncio H (Guardería) dice: <em>"Niños de 0 a 3 años"</em>. → Correcta: H.</div>
+      </div>
+      <div class="review-item">
+        <div class="ri-question">11. Este trabajo tiene un contrato temporal con posibilidad de continuar.</div>
+        <div class="ri-answer" id="rev-q11"></div>
+        <div class="ri-explanation">El anuncio C (Restaurante El Olivo) dice: <em>"Contrato inicial de 6 meses con posibilidad de renovación"</em>. → Correcta: C.</div>
+      </div>
+      <div class="review-item">
+        <div class="ri-question">12. En este trabajo necesitas conocimientos de tecnología e informática.</div>
+        <div class="ri-answer" id="rev-q12"></div>
+        <div class="ri-explanation">El anuncio G (TechSol) dice: <em>"Conocimientos en sistemas Windows, Linux y redes"</em>. → Correcta: G.</div>
+      </div>
+      <div class="review-item">
+        <div class="ri-question">13. En este trabajo te dan un lugar para vivir mientras trabajas.</div>
+        <div class="ri-answer" id="rev-q13"></div>
+        <div class="ri-explanation">El anuncio F (Hotel Sol y Mar) dice: <em>"Alojamiento incluido para los trabajadores"</em>. → Correcta: F.</div>
+      </div>
+    </div>
+
+    <div class="review-section">
+      <h3>Tarea 3 — Personas y trabajo</h3>
+      <div class="review-item">
+        <div class="ri-question">14. Esta persona tiene las tardes libres.</div>
+        <div class="ri-answer" id="rev-q14"></div>
+        <div class="ri-explanation">Sofía dice: <em>"entro a las nueve y salgo a las dos, así que tengo todas las tardes libres"</em>. → Correcta: a) Sofía.</div>
+      </div>
+      <div class="review-item">
+        <div class="ri-question">15. Esta persona no recibe la misma cantidad de dinero cada mes.</div>
+        <div class="ri-answer" id="rev-q15"></div>
+        <div class="ri-explanation">Marcos dice: <em>"no tengo un sueldo fijo: cobro por proyecto"</em>. → Correcta: b) Marcos.</div>
+      </div>
+      <div class="review-item">
+        <div class="ri-question">16. Esta persona trabaja algunas noches.</div>
+        <div class="ri-answer" id="rev-q16"></div>
+        <div class="ri-explanation">Laura dice: <em>"a veces trabajo de día y otras veces de noche"</em>. → Correcta: c) Laura.</div>
+      </div>
+      <div class="review-item">
+        <div class="ri-question">17. Esta persona tiene dos meses de vacaciones en verano.</div>
+        <div class="ri-answer" id="rev-q17"></div>
+        <div class="ri-explanation">Sofía dice: <em>"En verano tengo dos meses de vacaciones"</em>. → Correcta: a) Sofía.</div>
+      </div>
+      <div class="review-item">
+        <div class="ri-question">18. Esta persona decide ella misma cuándo trabaja.</div>
+        <div class="ri-answer" id="rev-q18"></div>
+        <div class="ri-explanation">Marcos dice: <em>"puedo elegir mis propios horarios"</em>. → Correcta: b) Marcos.</div>
+      </div>
+      <div class="review-item">
+        <div class="ri-question">19. Esta persona trabaja en contacto con enfermos.</div>
+        <div class="ri-answer" id="rev-q19"></div>
+        <div class="ri-explanation">Laura dice: <em>"Trabajo como enfermera en un hospital"</em> y menciona <em>"pacientes en situaciones muy graves"</em>. → Correcta: c) Laura.</div>
+      </div>
+    </div>
+
+    <div class="review-section">
+      <h3>Tarea 4 — Comprensión lectora: Los mercados de segunda mano</h3>
+      <div class="review-item">
+        <div class="ri-question">20. ¿Cuándo se hicieron más populares los mercados de segunda mano?</div>
+        <div class="ri-answer" id="rev-q20"></div>
+        <div class="ri-explanation">El texto dice: <em>"en los últimos tiempos se han hecho mucho más populares gracias a internet y a las aplicaciones para el móvil"</em>. → Correcta: a).</div>
+      </div>
+      <div class="review-item">
+        <div class="ri-question">21. ¿Qué ventaja tienen las aplicaciones como Wallapop o Vinted?</div>
+        <div class="ri-answer" id="rev-q21"></div>
+        <div class="ri-explanation">El texto dice: <em>"puedes hacerlo desde el sofá de tu casa en pocos minutos, sin horarios y sin límites geográficos"</em>. → Correcta: b).</div>
+      </div>
+      <div class="review-item">
+        <div class="ri-question">22. ¿Cuál de estas razones menciona el texto?</div>
+        <div class="ri-answer" id="rev-q22"></div>
+        <div class="ri-explanation">El texto dice: <em>"puedes comprar ropa, muebles o electrodomésticos en buen estado por mucho menos dinero"</em>. Las opciones a) y c) no aparecen en el texto. → Correcta: b).</div>
+      </div>
+      <div class="review-item">
+        <div class="ri-question">23. Comprar de segunda mano es bueno para el medioambiente porque…</div>
+        <div class="ri-answer" id="rev-q23"></div>
+        <div class="ri-explanation">El texto dice: <em>"dar una segunda vida a los objetos reduce la cantidad de basura y disminuye la necesidad de fabricar productos nuevos"</em>. → Correcta: b).</div>
+      </div>
+      <div class="review-item">
+        <div class="ri-question">24. ¿Qué precaución recomienda el texto al comprar online?</div>
+        <div class="ri-answer" id="rev-q24"></div>
+        <div class="ri-explanation">El texto dice: <em>"hay que asegurarse de que la otra persona sea seria y fiable para evitar estafas"</em>. → Correcta: c).</div>
+      </div>
+      <div class="review-item">
+        <div class="ri-question">25. ¿Cuándo se puede visitar el Rastro de Madrid?</div>
+        <div class="ri-answer" id="rev-q25"></div>
+        <div class="ri-explanation">El texto dice: <em>"atrae a miles de personas cada domingo por la mañana"</em>. → Correcta: c) Los domingos por la mañana.</div>
+      </div>
+    </div>
+
+    <div style="text-align:center;margin-top:20px;">
+      <button class="btn-restart" style="max-width:320px;" onclick="restartExam()">↺ Repetir el examen</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ JAVASCRIPT ══════ -->
+<script>
+const CORRECT = {
+  q1:'b', q2:'a', q3:'c', q4:'b', q5:'c',
+  q6:'A', q7:'F', q8:'E', q9:'D', q10:'H', q11:'C', q12:'G', q13:'F',
+  q14:'a', q15:'b', q16:'c', q17:'a', q18:'b', q19:'c',
+  q20:'a', q21:'b', q22:'b', q23:'b', q24:'c', q25:'c'
+};
+const TASK_NAMES = ['Tarea 1 — Correo','Tarea 2 — Anuncios','Tarea 3 — Trabajo','Tarea 4 — Lectura'];
+const MATCHING_QS = ['mq6','mq7','mq8','mq9','mq10','mq11','mq12','mq13'];
+const OPTION_LABELS = {
+  q1:['Dos días.','Tres días.','Cinco días.'],
+  q2:['Exigente pero justa.','Simpática pero poco profesional.','Muy estricta y difícil.'],
+  q3:['Tres.','Diez.','Ocho.'],
+  q4:['Vender productos en una tienda.','Gestionar redes sociales y escribir contenido.','Diseñar páginas web para clientes.'],
+  q5:['Que el sueldo es bajo.','Que no le gusta su jefa.','Que tiene que viajar una vez al mes.'],
+  q14:['Sofía.','Marcos.','Laura.'],
+  q15:['Sofía.','Marcos.','Laura.'],
+  q16:['Sofía.','Marcos.','Laura.'],
+  q17:['Sofía.','Marcos.','Laura.'],
+  q18:['Sofía.','Marcos.','Laura.'],
+  q19:['Sofía.','Marcos.','Laura.'],
+  q20:['Cuando aparecieron internet y las aplicaciones móviles.','Hace muchos siglos, con el Rastro de Madrid.','Cuando bajaron los precios en las tiendas.'],
+  q21:['Permiten ir más rápido a los mercadillos físicos.','Permiten comprar y vender sin salir de casa y sin horarios.','Permiten obtener objetos de forma gratuita.'],
+  q22:['Los productos son siempre de mejor calidad que en las tiendas.','Permiten ahorrar dinero comprando cosas en buen estado.','Los vendedores son siempre personas de confianza.'],
+  q23:['…los productos son más baratos y se venden más rápido.','…reduce la basura y la necesidad de fabricar cosas nuevas.','…los mercadillos están al aire libre y no contaminan.'],
+  q24:['Pagar siempre con tarjeta de crédito.','Ir en persona al mercadillo para evitar problemas.','Asegurarse de que el vendedor sea una persona seria y fiable.'],
+  q25:['Todos los días de la semana por la mañana.','Los sábados y domingos por la tarde.','Los domingos por la mañana.'],
+};
+const AD_NAMES = {A:'LinguaPlus',B:'Academia Oxford',C:'Restaurante El Olivo',D:'Mango',E:'Clínica Veterinaria',F:'Hotel Sol y Mar',G:'TechSol',H:'Guardería Pequeños Genios'};
+
+let answers={}, timerInterval=null, secondsLeft=3600, currentTask=0, examFinished=false;
+
+function startTimer(){
+  timerInterval=setInterval(()=>{
+    secondsLeft--;
+    if(secondsLeft<=0){clearInterval(timerInterval);finishExam();return;}
+    updateTimerDisplay();
+  },1000);
+  updateTimerDisplay();
+}
+function updateTimerDisplay(){
+  const m=Math.floor(secondsLeft/60), s=secondsLeft%60;
+  document.getElementById('time-display').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+  const el=document.getElementById('timer');
+  el.className='';
+  if(secondsLeft<=60) el.className='danger';
+  else if(secondsLeft<=300) el.className='warn';
+}
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+function startExam(){
+  document.getElementById('header').style.display='flex';
+  document.getElementById('progress-bar').style.display='block';
+  document.getElementById('nav-tabs').style.display='flex';
+  showScreen('task-screen');
+  goToTask(0); startTimer();
+}
+function goToTask(idx){
+  for(let i=0;i<4;i++){
+    document.getElementById('task-'+i).style.display='none';
+    document.getElementById('tab-'+i).classList.remove('active');
+  }
+  document.getElementById('task-'+idx).style.display='block';
+  document.getElementById('tab-'+idx).classList.add('active');
+  currentTask=idx;
+  document.getElementById('current-task-name').textContent=TASK_NAMES[idx];
+  updateProgress();
+  window.scrollTo(0,0);
+}
+function updateProgress(){
+  const total=Object.keys(CORRECT).length;
+  const answered=Object.keys(answers).length;
+  document.getElementById('progress-fill').style.width=(answered/total*100)+'%';
+}
+function selectOption(qid,letter){
+  if(examFinished) return;
+  answers[qid]=letter;
+  document.querySelectorAll('#'+qid+' .option').forEach((opt,i)=>{
+    opt.classList.remove('selected');
+    if(['a','b','c'][i]===letter) opt.classList.add('selected');
+  });
+  updateProgress();
+}
+function selectMatching(mqid){
+  if(examFinished) return;
+  const val=document.getElementById(mqid).value;
+  if(val){answers[mqid]=val; document.getElementById(mqid).classList.add('selected');}
+  updateProgress();
+}
+function finishExam(){
+  if(examFinished) return;
+  examFinished=true; clearInterval(timerInterval);
+  let total=0,t1=0,t2=0,t3=0,t4=0;
+  for(let i=1;i<=5;i++){const qid='q'+i; if(answers[qid]&&answers[qid]===CORRECT[qid]){t1++;total++;}}
+  MATCHING_QS.forEach(mqid=>{const qid=mqid.replace('mq','q'); if(answers[mqid]&&answers[mqid]===CORRECT[qid]){t2++;total++;}});
+  for(let i=14;i<=19;i++){const qid='q'+i; if(answers[qid]&&answers[qid]===CORRECT[qid]){t3++;total++;}}
+  for(let i=20;i<=25;i++){const qid='q'+i; if(answers[qid]&&answers[qid]===CORRECT[qid]){t4++;total++;}}
+  document.getElementById('res-score').textContent=total;
+  document.getElementById('res-t1').textContent=t1+'/5';
+  document.getElementById('res-t2').textContent=t2+'/8';
+  document.getElementById('res-t3').textContent=t3+'/6';
+  document.getElementById('res-t4').textContent=t4+'/6';
+  const pct=Math.round(total/25*100);
+  let title,msg;
+  if(pct>=80){title='¡Excelente resultado! 🎉';msg=`Has obtenido un ${pct}% de respuestas correctas. Tu nivel de comprensión lectora está muy bien consolidado para el DELE A2.`;}
+  else if(pct>=60){title='¡Buen trabajo! 👍';msg=`Has obtenido un ${pct}%. Vas por buen camino. Revisa las respuestas incorrectas prestando atención a los detalles del texto.`;}
+  else if(pct>=40){title='Puedes mejorar 📚';msg=`Has obtenido un ${pct}%. Practica la lectura atenta: subraya las palabras clave de cada pregunta y búscalas en el texto.`;}
+  else{title='Sigue practicando 💪';msg=`Has obtenido un ${pct}%. Lee los textos varias veces antes de responder y revisa bien las explicaciones.`;}
+  document.getElementById('res-title').textContent=title;
+  document.getElementById('res-subtitle').textContent=total+' correctas de 25';
+  document.getElementById('res-message').textContent=msg;
+  document.getElementById('header').style.display='none';
+  document.getElementById('progress-bar').style.display='none';
+  document.getElementById('nav-tabs').style.display='none';
+  showScreen('results-screen');
+}
+function showReview(){
+  // MC questions
+  const mcQs=['q1','q2','q3','q4','q5','q14','q15','q16','q17','q18','q19','q20','q21','q22','q23','q24','q25'];
+  mcQs.forEach(qid=>{
+    const el=document.getElementById('rev-'+qid); if(!el) return;
+    const userAns=answers[qid], correct=CORRECT[qid];
+    const letters=['a','b','c'], labels=OPTION_LABELS[qid]||[];
+    const idx=letters.indexOf(userAns);
+    const label=idx>=0?letters[idx].toUpperCase()+') '+labels[idx]:'(sin respuesta)';
+    el.className='ri-answer '+(userAns===correct?'ok':'ko');
+    el.innerHTML=(userAns===correct?'✓ ':'✗ ')+'Tu respuesta: '+label;
+  });
+  // Matching
+  MATCHING_QS.forEach(mqid=>{
+    const qid=mqid.replace('mq','q');
+    const el=document.getElementById('rev-'+qid); if(!el) return;
+    const userAns=answers[mqid], correct=CORRECT[qid];
+    const label=userAns?userAns+' — '+AD_NAMES[userAns]:'(sin respuesta)';
+    el.className='ri-answer '+(userAns===correct?'ok':'ko');
+    el.innerHTML=(userAns===correct?'✓ ':'✗ ')+'Tu respuesta: '+label;
+  });
+  showScreen('review-screen'); window.scrollTo(0,0);
+}
+function showResults(){ showScreen('results-screen'); window.scrollTo(0,0); }
+function restartExam(){
+  answers={}; examFinished=false; secondsLeft=3600; currentTask=0;
+  document.querySelectorAll('.option').forEach(o=>o.className='option');
+  MATCHING_QS.forEach(mqid=>{const el=document.getElementById(mqid);if(el){el.value='';el.className='mq-select';}});
+  document.getElementById('header').style.display='flex';
+  document.getElementById('progress-bar').style.display='block';
+  document.getElementById('nav-tabs').style.display='flex';
+  document.getElementById('progress-fill').style.width='0%';
+  showScreen('task-screen'); goToTask(0); startTimer();
+}
+</script>
+</body>
+</html>
